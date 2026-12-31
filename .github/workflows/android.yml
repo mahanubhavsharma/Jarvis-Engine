@@ -30,7 +30,18 @@ jobs:
       - name: Extract project
         run: |
           unzip -o JarvisEngine-Android-Project.zip -d extracted
-          find extracted -name settings.gradle.kts
+
+      - name: Fix Java Kotlin compatibility
+        run: |
+          APP_GRADLE="$(find extracted -path '*/app/build.gradle.kts' -print -quit)"
+          if [ -z "$APP_GRADLE" ]; then
+            echo "app/build.gradle.kts not found"
+            exit 1
+          fi
+          sed -i 's/JavaVersion.VERSION_1_8/JavaVersion.VERSION_17/g' "$APP_GRADLE"
+          sed -i 's/JavaVersion.VERSION_1_8/JavaVersion.VERSION_17/g' "$APP_GRADLE"
+          sed -i 's/"1.8"/"17"/g' "$APP_GRADLE"
+          echo "Updated $APP_GRADLE"
 
       - name: Build APK
         run: |
