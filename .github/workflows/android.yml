@@ -57,6 +57,16 @@ jobs:
           }
           GRADLE
           echo "Updated $APP_GRADLE"
+          
+                    MAIN_KT="$(find extracted -path '*/src/main/java/com/mahanubhav/jarvisengine/MainActivity.kt' -print -quit)"
+          if [ -z "$MAIN_KT" ]; then
+            echo "MainActivity.kt not found"
+            exit 1
+          fi
+          if ! grep -q '^import android.app.AlertDialog$' "$MAIN_KT"; then
+            sed -i '/^import android.app.Activity$/a import android.app.AlertDialog' "$MAIN_KT"
+          fi
+          echo "AlertDialog import fixed"
 
       - name: Build APK
         run: |
