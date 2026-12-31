@@ -1,0 +1,46 @@
+
+name: Build JARVIS ENGINE APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'JarvisEngine-Android-Project.zip'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      - name: Extract project
+        run: |
+          unzip -o JarvisEngine-Android-Project.zip -d extracted
+          find extracted -name settings.gradle.kts
+
+      - name: Build APK
+        run: |
+          PROJECT_DIR="$(dirname "$(find extracted -name settings.gradle.kts -print -quit)")"
+          cd "$PROJECT_DIR"
+          gradle assembleDebug --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: jarvis-engine-debug-apk
+          path: '**/build/outputs/apk/debug/*.apk'
+          if-no-files-found: error
